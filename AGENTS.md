@@ -61,3 +61,13 @@ git diff --cached --check
 - `.bat`/`.cmd` 使用纯 ASCII + CRLF；`.ps1` 如需中文，使用 UTF-8 带 BOM + CRLF。
 - 二进制文件（图片、字体等）在 `.gitattributes` 中标记为 `binary`。
 - 提交前 `git diff --cached --check` 应无告警。
+
+## 5. 版本与发布
+
+- 版本号以 `package.json` 的 `version` 为唯一来源，遵循 Semantic Versioning：不兼容变更升 `major`，向后兼容的新功能升 `minor`，修复、文档和内部维护升 `patch`。当前基线为 `0.1.0`，后续以 `package.json` 和最新 tag 为准。
+- **后续任何进入主分支的更新都要自动升版本，不要留待用户提醒。** 升版本时同步更新 `package.json`、`CHANGELOG.md`，提交 `chore(release): vX.Y.Z`，创建带注释 tag `vX.Y.Z` 并推送。
+- 推荐一次完成：`npm run release -- patch|minor|major`（`scripts/release.mjs`）。脚本会先运行测试，然后更新版本号、按上一个 tag 之后的 Conventional Commits 生成 CHANGELOG、提交、打 tag 并推送；它只允许在干净的 `main` 分支上运行。
+- 推送 `v*` tag 后，`.github/workflows/release.yml` 会校验 tag 与 `package.json` 的 `version` 一致、运行测试，并从 `CHANGELOG.md` 的对应小节创建 GitHub Release。
+- `CHANGELOG.md` 采用 Keep a Changelog 风格；release 脚本自动生成条目后，可在发布前手工润色。提交信息尽量使用 `feat:`、`fix:` 等 Conventional Commits 前缀，便于生成变更记录。
+- 不要把 `version.txt`、`VERSION` 等重复版本文件作为主版本来源；如果外部工具确实需要纯文本版本，应由脚本从 `package.json` 生成到被忽略的位置。
+- 发布前运行 `node scripts/release-notes.mjs vX.Y.Z` 可预检 tag 与 `package.json`、`CHANGELOG.md` 是否一致。

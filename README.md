@@ -1,9 +1,12 @@
 # 会话收件箱（Session inbox）
 
+[![GitHub release](https://img.shields.io/github/v/release/MarvinHuang92/dsh-session-inbox?display_name=tag&sort=semver)](https://github.com/MarvinHuang92/dsh-session-inbox/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 DeepSeek Harness（DSH）插件：跨工作区集中显示**现在需要你关注**的会话——等你处理（待审批、计划待审、待回答）、正在运行，以及已经结束但还没读的会话。打开会话或标为已读后，条目会自动从列表中消失；已完成且已读的会话不会占用收件箱的位置。
 
 - 包名：`@local/dsh-session-inbox`
-- 版本：`0.1.0`
+- 版本：见 [package.json](package.json) 的 `version` 与 [GitHub Releases](https://github.com/MarvinHuang92/dsh-session-inbox/releases)
 - 兼容范围：`engines.dsh: ^0.4.0-rc.2`（在 DSH 0.4.0-rc.2 上验证）
 - 形态：DSH 本地 bundle，Host 半为空，界面逻辑都在 `client.js`
 - 零第三方依赖、不发送网络请求、不调用模型
@@ -15,6 +18,14 @@ DeepSeek Harness（DSH）插件：跨工作区集中显示**现在需要你关�
 3. 也可以在 profile 中把它作为本地 bundle 安装：依赖写为 `link:<仓库绝对路径>`，并把 `@local/dsh-session-inbox` 加入 `dsh.profile.bundles`，然后运行 `dsh plugin --profile <profile> install`。具体界面和命令以当前 DSH 版本为准。
 
 启用后，左侧栏会出现“会话收件箱”，设置页会出现同名分区。若移动了仓库目录，原 `link:` 依赖会悬空，需要重新把 profile 指向新路径并在插件页面启用；若页面没有更新，刷新页面或重新启用 bundle。
+
+## 版本与发布
+
+- 版本号以 [package.json](package.json) 的 `version` 为唯一来源，遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)：不兼容变更升 `major`，向后兼容的新功能升 `minor`，修复、文档和内部维护升 `patch`。
+- 每个版本对应一个 Git tag（`vX.Y.Z`）、一个 [GitHub Release](https://github.com/MarvinHuang92/dsh-session-inbox/releases) 以及 [CHANGELOG.md](CHANGELOG.md) 中的对应小节。
+- DSH 插件详情页直接读取 `package.json` 的 `version`；不需要另外维护 `version.txt` 作为主版本来源。
+- 后续更新通过发布脚本自动升版本：运行 `npm run release -- patch`（或 `minor` / `major`）即可完成测试、版本号、CHANGELOG、提交、tag 和推送；推送 `v*` tag 后，GitHub Actions 会从 CHANGELOG 自动创建 Release。
+- 也可以手动发布：更新 `package.json` 与 `CHANGELOG.md`，提交后创建并推送 `vX.Y.Z` tag。发布前请确保 tag 与 `package.json` 的 `version` 一致。
 
 ## 入口与弹出层
 
@@ -76,6 +87,8 @@ node --test tests/verify.test.mjs
 ```
 
 仓库的隐私、上传与格式约定见 [AGENTS.md](AGENTS.md)。向作者仓库提交代码前请先阅读并遵守该文件。
+
+版本与发布流程见上文的“版本与发布”；后续更新请按其中的规则自动升版本。
 
 ## 许可证
 

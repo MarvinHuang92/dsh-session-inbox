@@ -2,7 +2,7 @@
 
 更新时间：2026-12-31
 
-当前状态：功能完成，已在 DSH 0.4.0-rc.2 上运行；仓库已公开，隐私与上传约定见 [AGENTS.md](AGENTS.md)。
+当前状态：功能完成，已在 DSH 0.4.0-rc.2 上运行；仓库已公开，隐私与上传约定见 [AGENTS.md](AGENTS.md)。基线版本 `0.1.0`，后续版本以 `package.json`、最新 tag 与 [CHANGELOG.md](CHANGELOG.md) 为准。
 
 > 这是面向仓库维护者的交接文档。用户使用说明见 [README.md](README.md)，回归步骤见 [docs/TESTING.md](docs/TESTING.md)。
 >
@@ -21,14 +21,18 @@
 |---|---|
 | `client.js` | 全部 Host 可见逻辑：7 个槽位、收件箱页、弹出层、摘要条（顶部/底部）、位置设置、最近会话跟踪、样式、i18n 字典、测试 seam（仅 `DSH_INBOX_TEST=1`） |
 | `index.js` | Host 半：空 `apply()`；不要再加逻辑，除非未来改为 Host 配置 |
-| `package.json` | 包名/版本/导出/`engines.dsh`/`files`/`scripts.test`/`dsh.client.inject`/MIT 许可证 |
+| `package.json` | 包名/版本（唯一版本来源）/导出/`engines.dsh`/`files`/`scripts.test`/`scripts.release`/`dsh.client.inject`/MIT 许可证 |
 | `cordis.patch.yml` | 插入 profile 行：`id: session-inbox`、`name: '@local/dsh-session-inbox'` |
 | `locale/*.json` | 插件详情页标题与描述（不是 Client UI 文案；UI 文案在 `client.js` 的 ZH/EN） |
 | `icon.svg` | 插件图标 |
 | `README.md` | 面向用户的使用说明与限制 |
+| `CHANGELOG.md` | 版本变更记录（Keep a Changelog 风格） |
 | `docs/TESTING.md` | 自动化 + 真实界面 + “等你处理”现场回归清单 |
 | `tests/verify.test.mjs` | 8 项零依赖测试（加载真实 `client.js` 的 mock 宿主） |
-| `AGENTS.md` | 公开仓库的隐私、上传与格式约定 |
+| `scripts/release.mjs` | 发布脚本：测试、升版本、生成 CHANGELOG、提交、打 tag、推送 |
+| `scripts/release-notes.mjs` | 校验 tag 与版本并抽取 CHANGELOG 小节作为 Release 说明 |
+| `.github/workflows/release.yml` | 推送 `v*` tag 后自动创建 GitHub Release |
+| `AGENTS.md` | 公开仓库的隐私、上传、格式与版本发布约定 |
 | `LICENSE` | MIT 许可证 |
 | `HANDOFF.md` | 本文 |
 
@@ -88,7 +92,25 @@
 5. 运行 `node --test tests/verify.test.mjs`，并做一次真实 UI 冒烟（见 `docs/TESTING.md`）。
 6. 核验顺序：插件列表显示已安装/已启用 → Host 行 `include:session-inbox` 存在 → Client 槽位 occupant 存在 → 页面实际入口可用。
 
-## 7. 验证摘要
+## 7. 版本与发布
+
+- 版本来源：`package.json` 的 `version`，当前基线 `0.1.0`；DSH 插件详情页也读取该字段。不要另外维护 `version.txt` 作为主版本。
+- 版本规则：Semantic Versioning。不兼容变更升 `major`，向后兼容的新功能升 `minor`，修复、文档和内部维护升 `patch`。
+- 一次发布包含：`package.json` 版本号、`CHANGELOG.md` 对应小节、提交 `chore(release): vX.Y.Z`、带注释 tag `vX.Y.Z`、推送 main 与 tag、GitHub Release。
+- 自动发布流程：
+
+  ```powershell
+  npm run release -- patch   # 或 minor / major
+  # 预演，不修改文件：
+  npm run release -- patch --dry-run
+  ```
+
+  脚本会先运行测试，按上一个 tag 之后的 Conventional Commits 生成 CHANGELOG，更新版本号，提交并打 tag，然后推送。只允许在干净的 `main` 分支运行。
+- 推送 `v*` tag 后，`.github/workflows/release.yml` 会在 GitHub Actions 中校验 tag 与 `package.json` 一致、运行测试，并用 `CHANGELOG.md` 中对应版本的小节创建 GitHub Release。
+- 手动发布步骤：先更新 `package.json` 和 `CHANGELOG.md`，运行测试；再提交、`git tag -a vX.Y.Z -m "Release vX.Y.Z"`、`git push origin main`、`git push origin vX.Y.Z`。发布前可用 `node scripts/release-notes.mjs vX.Y.Z` 预检。
+- README 顶部有 GitHub Release 与 MIT 徽章；GitHub 仓库页的 Releases、Tags 和 Release 页面都会展示版本。
+
+## 8. 验证摘要
 
 ### 自动化
 
@@ -118,7 +140,7 @@ node --test tests/verify.test.mjs
 
 含截图与个人会话标题的详细记录保存在仓库之外的私有资料目录，不随仓库发布。
 
-## 8. 后续建议
+## 9. 后续建议
 
 1. 合并持久化的 `userQuestions`（timed/continued），覆盖隐藏卡片后的等待问题；
 2. 给“标为已读/正在处理…”操作列固定或最小宽度，消除瞬时错位；
@@ -126,7 +148,7 @@ node --test tests/verify.test.mjs
 4. 补齐暗色主题、窄屏/触控、只读/LiveShare、慢同步/失败的真实环境验证；
 5. DSH 升级后优先检查：7 个槽位是否仍在、侧栏面板行的 DOM/事件是否变化、`pendingInteraction` 的字段是否变化。
 
-## 9. 多插件仓库与 DSH 工作区组织
+## 10. 多插件仓库与 DSH 工作区组织
 
 - 建议每个插件仓库作为独立 DSH 工作区（工作区根 = 仓库根），一个会话处理一个仓库的改动；同一仓库可以按任务开多个会话。
 - 不推荐把多个插件仓库的父目录设为日常开发工作区：会让 `glob/grep`、`git status`、测试命令、`AGENTS.md` 继承、文件权限和上下文跨仓库，容易误改其他插件。
