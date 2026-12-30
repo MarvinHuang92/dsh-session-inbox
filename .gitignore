@@ -1,0 +1,51 @@
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+.npm/
+coverage/
+dist/
+build/
+
+# Local configuration and secrets (only templates such as *.example.* belong in git)
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+
+# Logs, history, and databases
+*.log
+npm-debug.log*
+pnpm-debug.log*
+*.sqlite
+*.sqlite3
+*.db
+*.db-*
+
+# Caches, temporary files, and virtual environments
+.cache/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+tmp/
+temp/
+*.tmp
+*.bak
+*.bak-*
+
+# OS and editor state
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Research, evidence, and screenshots stay outside the public repository
+analysis/
+evidence/
+screenshots/
+*.webp
+
+# DSH profile/local state
+.dsh/
